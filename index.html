@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>比較級・最上級 練習ツール</title>
+<meta name="claude:search" content="英語の原級・比較級・最上級を練習する中学生向けのツール。一個ずつ入力するモードと、全部まとめて答える完答モードがある。-er/-est型、more/most型、不規則変化の51語を収録。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2433;--sub:#6b7488;--pri:#3b6cf5;--ok:#1f9d55;--ng:#d6334a;--okbg:#e3f6ea;--ngbg:#fde8ec;--bd:#d9deea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1c212c;--tx:#eef1f7;--sub:#9aa3b8;--pri:#6f93ff;--ok:#4cd08a;--ng:#ff6b81;--okbg:#17352a;--ngbg:#3b1d25;--bd:#2d3444}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1c212c;--tx:#eef1f7;--sub:#9aa3b8;--pri:#6f93ff;--ok:#4cd08a;--ng:#ff6b81;--okbg:#17352a;--ngbg:#3b1d25;--bd:#2d3444}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
+#app{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:8px 0 4px}
+.sub{color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+button{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--pri);color:#fff;font-weight:700;width:100%;margin-top:8px;cursor:pointer}
+button small{font-weight:400;opacity:.85}
+button.ghost{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+label{display:block;margin:8px 0;font-size:14px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:100%}
+input[type=text]{font:inherit;font-size:17px;width:100%;padding:10px;border-radius:8px;border:2px solid var(--bd);background:var(--bg);color:var(--tx)}
+input.ok{border-color:var(--ok);background:var(--okbg)}
+input.ng{border-color:var(--ng);background:var(--ngbg)}
+.big{font-size:28px;font-weight:800}
+.jp{font-size:16px;color:var(--sub)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ans{font-size:13px;color:var(--ng);min-height:18px;margin:2px 0 6px}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--pri)}
+.item{border-bottom:1px solid var(--bd);padding:10px 0}
+.item:last-child{border:0}
+.score{font-size:36px;font-weight:800;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}
+.link{background:none;color:var(--sub);width:auto;padding:4px 0;margin:0;font-weight:400;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const RAW=`きれいな|clean|cleaner|cleanest|A
+冷たい、寒い|cold|colder|coldest|A
+かっこいい|cool|cooler|coolest|A
+速い、速く|fast|faster|fastest|A
+少しの|few|fewer|fewest|A
+すばらしい|great|greater|greatest|A
+熱心に|hard|harder|hardest|A
+高い|high|higher|highest|A
+軽い|light|lighter|lightest|A
+長い|long|longer|longest|A
+低い|low|lower|lowest|A
+近い|near|nearer|nearest|A
+新しい|new|newer|newest|A
+古い|old|older|oldest|A
+短い|short|shorter|shortest|A
+小さい|small|smaller|smallest|A
+すぐに|soon|sooner|soonest|A
+強い|strong|stronger|strongest|A
+背が高い|tall|taller|tallest|A
+あたたかい|warm|warmer|warmest|A
+若い|young|younger|youngest|A
+大きい|big|bigger|biggest|A
+熱い、暑い|hot|hotter|hottest|A
+大きい、広い|large|larger|largest|A
+遅れた|late|later|latest|A
+安全な|safe|safer|safest|A
+忙しい|busy|busier|busiest|A
+早い、早く|early|earlier|earliest|A
+やさしい、簡単な|easy|easier|easiest|A
+おかしな|funny|funnier|funniest|A
+幸せな|happy|happier|happiest|A
+重い|heavy|heavier|heaviest|A
+美しい|beautiful|more beautiful|most beautiful|B
+注意深い|careful|more careful|most careful|B
+難しい|difficult|more difficult|most difficult|B
+興奮させるような|exciting|more exciting|most exciting|B
+有名な|famous|more famous|most famous|B
+重要な|important|more important|most important|B
+興味を持っている|interested|more interested|most interested|B
+おもしろい|interesting|more interesting|most interesting|B
+必要な|necessary|more necessary|most necessary|B
+人気のある|popular|more popular|most popular|B
+速く|quickly|more quickly|most quickly|B
+ゆっくりと|slowly|more slowly|most slowly|B
+疲れた|tired|more tired|most tired|B
+役に立つ|useful|more useful|most useful|B
+すばらしい|wonderful|more wonderful|most wonderful|B
+悪い|bad|worse|worst|C
+よい / よく|good / well|better|best|C
+小さい、少し|little|less|least|C
+多くの|many, much|more|most|C`;
+const ALL=RAW.split("\n").map(l=>{const[a,b,c,d,g]=l.split("|");return{jp:a,b,c,d,g}});
+const $=s=>document.querySelector(s), app=$("#app");
+const norm=s=>s.toLowerCase().replace(/\s+/g," ").trim();
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let cfg={range:"all",kind:"c"}, Q=[], idx=0, checked=false, miss=[], right=0;
+const NAME={b:"原級",c:"比較級",d:"最上級"};
+const alts=a=>[a,...a.split(/ \/ |, /)].filter((x,i,r)=>r.indexOf(x)===i);
+const okAns=(w,k,v)=>alts(w[k]).includes(norm(v));
+
+function home(){
+  app.innerHTML=`<h1>比較級・最上級 練習</h1><div class="sub">全${ALL.length}語。毎回ランダムな順番で出ます</div>
+  <div class="card">
+    <label>範囲<select id="rg">
+      <option value="all">ぜんぶ（${ALL.length}語）</option>
+      <option value="A">-er / -est 型（32語）</option>
+      <option value="B">more / most 型（15語）</option>
+      <option value="C">不規則変化型（4語）</option>
+    </select></label>
+    <button data-k="b">原級モード<br><small>比較級を見て、原級を答える</small></button>
+    <button data-k="c">比較級モード<br><small>原級を見て、比較級を答える</small></button>
+    <button data-k="d">最上級モード<br><small>原級を見て、最上級を答える</small></button>
+    <button data-k="f" class="ghost">完答モード<br><small>1語ずつ出て、原級・比較級・最上級を全部答える</small></button>
+  </div>
+  <div class="sub">Enterキーで次の欄へ。good / well のように2つある原級は、どちらでも正解です。</div>`;
+  $("#rg").value=cfg.range;
+  const pick=()=>{cfg.range=$("#rg").value;return shuf(cfg.range==="all"?ALL:ALL.filter(x=>x.g===cfg.range))};
+  document.querySelectorAll("[data-k]").forEach(btn=>btn.onclick=()=>{const k=btn.dataset.k;start(pick().map(w=>({w,keys:k==="f"?["b","c","d"]:[k]})))});
+}
+
+function start(qs){Q=qs;idx=0;miss=[];right=0;show()}
+function show(){
+  if(idx>=Q.length)return end();
+  const q=Q[idx],w=q.w,full=q.keys.length===3;checked=false;
+  let hint;
+  if(full)hint=`<div class="sub">ヒント：原級は「${esc(w.b[0])}」ではじまる</div>`;
+  else{const hk=q.keys[0]==="b"?"c":"b";hint=`<div class="sub">ヒント：${NAME[hk]} = <b>${esc(w[hk])}</b></div>`}
+  app.innerHTML=`<div class="top"><span>${idx+1} / ${Q.length}</span><button class="link" id="bk">やめる</button></div>
+  <div class="bar"><i style="width:${idx/Q.length*100}%"></i></div>
+  <div class="card"><div class="big">${esc(w.jp)}</div>${hint}
+  ${q.keys.map((k,i)=>`<div style="margin-top:10px"><div class="sub">${NAME[k]}を入力</div><input type="text" id="f${i}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><div class="ans" id="a${i}"></div></div>`).join("")}
+  <button id="go">答え合わせ</button></div>`;
+  $("#bk").onclick=home;
+  const go=()=>{if(!checked)check(q);else{idx++;show()}};
+  $("#go").onclick=go;
+  q.keys.forEach((k,i)=>$("#f"+i).onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i<q.keys.length-1?$("#f"+(i+1)).focus():go()}});
+  $("#f0").focus();
+}
+function check(q){
+  checked=true;let all=true;
+  q.keys.forEach((k,i)=>{
+    const r=okAns(q.w,k,$("#f"+i).value);
+    $("#f"+i).className=r?"ok":"ng";$("#f"+i).readOnly=true;
+    $("#a"+i).textContent=r?"":"正解："+q.w[k];
+    if(!r)all=false;
+  });
+  if(all)right++;else miss.push(q);
+  $("#go").textContent=idx+1>=Q.length?"結果を見る":"次へ";
+}
+function end(){
+  app.innerHTML=`<h1>結果</h1><div class="card"><div class="score">${right} / ${Q.length}</div>
+  <div class="sub" style="text-align:center">正解した問題数</div></div>
+  ${miss.length?`<div class="card"><b>まちがえた問題</b>${miss.map(q=>`<div class="item"><span class="jp">${esc(q.w.jp)}</span> （${q.keys.length===3?"完答":NAME[q.keys[0]]}）<br>${esc(q.w.b)} → <b>${esc(q.w.c)}</b> → <b>${esc(q.w.d)}</b></div>`).join("")}</div><button id="rt">まちがえたものだけ再挑戦</button>`:`<div class="card">全問正解！すごい！</div>`}
+  <button class="ghost" id="ag">もう一度</button><button class="ghost" id="hm">トップへ</button>`;
+  if(miss.length)$("#rt").onclick=()=>start(shuf(miss));
+  $("#ag").onclick=()=>start(shuf(Q));
+  $("#hm").onclick=home;
+}
+home();
+</script>
+</body>
+</html>
